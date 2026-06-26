@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title><%= ficha ? 'Editar ficha' : 'Nova ficha' %></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>📚 Minha Biblioteca</h1>
+    <a href="/" class="btn-link">Voltar</a>
+  </header>
+
+  <div class="container">
+    <div class="toolbar">
+      <h2><%= ficha ? 'Editar ficha' : 'Nova ficha de leitura' %></h2>
+    </div>
+
+    <% if (error) { %>
+      <div class="error-msg" style="margin-bottom:18px;"><%= error %></div>
+    <% } %>
+
+    <form class="ficha-form" method="POST" enctype="multipart/form-data"
+          action="<%= ficha ? '/fichas/' + ficha.id : '/fichas' %>">
+
+      <div class="form-group full">
+        <label for="nome_ficha">Nome da ficha (como vai aparecer na sua estante) *</label>
+        <input type="text" id="nome_ficha" name="nome_ficha" required maxlength="120"
+               value="<%= ficha ? ficha.nome_ficha : '' %>" placeholder="Ex: O Hobbit - releitura 2026">
+      </div>
+
+      <div class="form-group full">
+        <label>Capa do livro</label>
+        <div class="cover-upload">
+          <% if (ficha && ficha.capa_path) { %>
+            <img src="<%= ficha.capa_path %>" alt="Capa atual">
+            <small>Envie uma nova imagem para substituir a capa atual.</small>
+          <% } %>
+          <input type="file" name="capa" accept="image/png,image/jpeg,image/webp">
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="titulo">Título</label>
+          <input type="text" id="titulo" name="titulo" value="<%= ficha ? ficha.titulo : '' %>">
+        </div>
+        <div class="form-group">
+          <label for="autor">Autor</label>
+          <input type="text" id="autor" name="autor" value="<%= ficha ? ficha.autor : '' %>">
+        </div>
+        <div class="form-group">
+          <label for="editora">Editora</label>
+          <input type="text" id="editora" name="editora" value="<%= ficha ? ficha.editora : '' %>">
+        </div>
+        <div class="form-group">
+          <label for="numero_paginas">Número de páginas</label>
+          <input type="number" id="numero_paginas" min="0" name="numero_paginas" value="<%= ficha ? ficha.numero_paginas : '' %>">
+        </div>
+
+        <div class="form-group">
+          <label>Avaliação</label>
+          <div class="star-input">
+            <% for (let i = 5; i >= 1; i--) { %>
+              <input type="radio" id="star<%= i %>" name="avaliacao" value="<%= i %>"
+                <%= (ficha && ficha.avaliacao == i) ? 'checked' : '' %>>
+              <label for="star<%= i %>">★</label>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Tipo de livro</label>
+          <div class="radio-row">
+            <label><input type="radio" name="tipo" value="fisico" <%= (ficha && ficha.tipo === 'fisico') ? 'checked' : '' %>> Físico</label>
+            <label><input type="radio" name="tipo" value="digital" <%= (ficha && ficha.tipo === 'digital') ? 'checked' : '' %>> Digital</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inicio_leitura">Início da leitura</label>
+          <input type="date" id="inicio_leitura" name="inicio_leitura" value="<%= ficha ? ficha.inicio_leitura : '' %>">
+        </div>
+        <div class="form-group">
+          <label for="termino_leitura">Término da leitura</label>
+          <input type="date" id="termino_leitura" name="termino_leitura" value="<%= ficha ? ficha.termino_leitura : '' %>">
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>Temas abordados</label>
+        <div class="checkbox-grid">
+          <% temas.forEach(t => { %>
+            <label>
+              <input type="checkbox" name="tema_<%= t.key %>"
+                <%= selectedTemas.includes(t.key) ? 'checked' : '' %>>
+              <%= t.label %>
+            </label>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label for="frase_favorita">Frase favorita</label>
+        <textarea id="frase_favorita" name="frase_favorita"><%= ficha ? ficha.frase_favorita : '' %></textarea>
+      </div>
+
+      <div class="form-group full">
+        <label for="personagens">Personagens</label>
+        <textarea id="personagens" name="personagens"><%= ficha ? ficha.personagens : '' %></textarea>
+      </div>
+
+      <div class="form-group full">
+        <label for="criticas">Críticas</label>
+        <textarea id="criticas" name="criticas"><%= ficha ? ficha.criticas : '' %></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary"><%= ficha ? 'Salvar alterações' : 'Criar ficha' %></button>
+        <a href="/" class="btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title><%= ficha.titulo || ficha.nome_ficha %></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>📚 Minha Biblioteca</h1>
+    <a href="/" class="btn-link">Voltar</a>
+  </header>
+
+  <div class="container">
+    <div class="ficha-detail">
+      <div class="ficha-detail-header">
+        <div class="ficha-detail-cover">
+          <% if (ficha.capa_path) { %>
+            <img src="<%= ficha.capa_path %>" alt="Capa">
+          <% } else { %>
+            <span class="placeholder">Sem capa</span>
+          <% } %>
+        </div>
+        <div class="ficha-detail-main">
+          <span class="tab-label" style="color:#b08d3f; text-transform:uppercase; font-size:12px; letter-spacing:1px;"><%= ficha.nome_ficha %></span>
+          <h2><%= ficha.titulo || '(sem título)' %></h2>
+          <div class="autor"><%= ficha.autor || '' %></div>
+          <div class="ficha-stars" style="margin-top:8px; font-size:18px;">
+            <%= '★'.repeat(ficha.avaliacao || 0) + '☆'.repeat(5 - (ficha.avaliacao || 0)) %>
+          </div>
+
+          <dl>
+            <dt>Editora</dt><dd><%= ficha.editora || '-' %></dd>
+            <dt>Páginas</dt><dd><%= ficha.numero_paginas || '-' %></dd>
+            <dt>Tipo</dt><dd><%= ficha.tipo === 'fisico' ? 'Físico' : ficha.tipo === 'digital' ? 'Digital' : '-' %></dd>
+            <dt>Início</dt><dd><%= ficha.inicio_leitura || '-' %></dd>
+            <dt>Término</dt><dd><%= ficha.termino_leitura || '-' %></dd>
+          </dl>
+
+          <div style="margin-top:14px;">
+            <% temas.filter(t => ficha.temasSelecionados.includes(t.key)).forEach(t => { %>
+              <span class="tema-tag"><%= t.label %></span>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+
+      <div class="ficha-section">
+        <h3>Frase favorita</h3>
+        <p><%= ficha.frase_favorita || '-' %></p>
+      </div>
+      <div class="ficha-section">
+        <h3>Personagens</h3>
+        <p><%= ficha.personagens || '-' %></p>
+      </div>
+      <div class="ficha-section">
+        <h3>Críticas</h3>
+        <p><%= ficha.criticas || '-' %></p>
+      </div>
+
+      <div class="ficha-detail-actions">
+        <a href="/fichas/<%= ficha.id %>/pdf" class="btn-primary">⬇ Exportar PDF</a>
+        <a href="/fichas/<%= ficha.id %>/editar" class="btn-secondary">Editar</a>
+        <form method="POST" action="/fichas/<%= ficha.id %>/excluir" onsubmit="return confirm('Excluir esta ficha permanentemente?');">
+          <button type="submit" class="btn-danger">Excluir</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

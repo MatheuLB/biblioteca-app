@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Minha Biblioteca</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>📚 Minha Biblioteca</h1>
+    <form method="POST" action="/logout">
+      <button type="submit" class="btn-link">Sair</button>
+    </form>
+  </header>
+
+  <div class="container">
+    <div class="toolbar">
+      <h2>Fichas de leitura</h2>
+      <a href="/fichas/novo" class="btn-primary">+ Nova ficha</a>
+    </div>
+
+    <% if (fichas.length === 0) { %>
+      <div class="empty-state">
+        <p>Sua estante ainda está vazia.</p>
+        <p><a href="/fichas/novo" class="btn-primary" style="display:inline-block; margin-top:10px;">Criar primeira ficha</a></p>
+      </div>
+    <% } else { %>
+      <div class="fichas-grid">
+        <% fichas.forEach(f => { %>
+          <div class="ficha-card">
+            <a href="/fichas/<%= f.id %>" class="ficha-cover">
+              <% if (f.capa_path) { %>
+                <img src="<%= f.capa_path %>" alt="Capa de <%= f.titulo %>">
+              <% } else { %>
+                <span class="placeholder">Sem capa</span>
+              <% } %>
+            </a>
+            <div class="ficha-info">
+              <span class="tab-label"><%= f.nome_ficha %></span>
+              <h3><%= f.titulo || '(sem título)' %></h3>
+              <span class="meta"><%= f.autor || '' %></span>
+              <span class="ficha-stars"><%= '★'.repeat(f.avaliacao || 0) + '☆'.repeat(5 - (f.avaliacao || 0)) %></span>
+            </div>
+            <div class="ficha-actions">
+              <a href="/fichas/<%= f.id %>" class="btn-secondary">Abrir</a>
+              <a href="/fichas/<%= f.id %>/editar" class="btn-secondary">Editar</a>
+              <a href="/fichas/<%= f.id %>/pdf" class="btn-secondary">PDF</a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</body>
+</html>
