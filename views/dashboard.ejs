@@ -42,7 +42,8 @@
               <span class="tab-label"><%= f.nome_ficha %></span>
               <h3><%= f.titulo || '(sem título)' %></h3>
               <span class="meta"><%= f.autor || '' %></span>
-              <span class="ficha-stars"><%= '★'.repeat(f.avaliacao || 0) + '☆'.repeat(5 - (f.avaliacao || 0)) %></span>
+              <% const nota = Math.max(0, Math.min(5, f.avaliacao || 0)); %>
+              <span class="ficha-stars" aria-label="Avaliação: <%= nota %> de 5 estrelas"><%= '★'.repeat(nota) + '☆'.repeat(5 - nota) %></span>
             </div>
             <div class="ficha-actions">
               <a href="/fichas/<%= f.id %>" class="btn-secondary">Abrir</a>

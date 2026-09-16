@@ -51,6 +51,30 @@ function sanitizeNomeFicha(nome) {
   return String(nome || '').trim().slice(0, 120);
 }
 
+// Garante que a avaliação sempre fique entre 0 e 5. Sem isso, um valor fora
+// da faixa (ex: enviado manualmente, sem passar pelos radios do form) quebra
+// '★'.repeat(avaliacao) nas views com um RangeError quando o número é negativo.
+function parseRating(value) {
+  const n = parseInt(value, 10);
+  if (Number.isNaN(n)) return 0;
+  return Math.max(0, Math.min(5, n));
+}
+
+// parseInt(...) || null trocava "0" (0 páginas, um valor válido) por null,
+// porque 0 é falsy em JS. Aqui checamos explicitamente NaN/negativo.
+function parseNumeroPaginas(value) {
+  const n = parseInt(value, 10);
+  if (Number.isNaN(n) || n < 0) return null;
+  return n;
+}
+
+// Remove um arquivo de capa recém-enviado quando a validação do restante do
+// formulário falha, para não deixar arquivos órfãos acumulando em disco.
+function removeUploadedFile(file) {
+  if (!file) return;
+  fs.unlink(file.path, () => {});
+}
+
 // Listagem (dashboard / "pasta" de fichas)
 router.get('/', (req, res) => {
   const fichas = db.prepare('SELECT * FROM fichas ORDER BY updated_at DESC').all();
@@ -66,6 +90,7 @@ router.get('/fichas/novo', (req, res) => {
 router.post('/fichas', upload.single('capa'), (req, res) => {
   const nomeFicha = sanitizeNomeFicha(req.body.nome_ficha);
   if (!nomeFicha) {
+    removeUploadedFile(req.file);
     return res.status(400).render('ficha_form', {
       ficha: null,
       temas: TEMAS,
@@ -87,8 +112,8 @@ router.post('/fichas', upload.single('capa'), (req, res) => {
     titulo: req.body.titulo || '',
     autor: req.body.autor || '',
     editora: req.body.editora || '',
-    avaliacao: parseInt(req.body.avaliacao, 10) || 0,
-    numero_paginas: parseInt(req.body.numero_paginas, 10) || null,
+    avaliacao: parseRating(req.body.avaliacao),
+    numero_paginas: parseNumeroPaginas(req.body.numero_paginas),
     tipo: req.body.tipo || '',
     temas: parseTemas(req.body),
     inicio_leitura: req.body.inicio_leitura || '',
@@ -121,10 +146,14 @@ router.get('/fichas/:id/editar', (req, res) => {
 // Atualizar ficha
 router.post('/fichas/:id', upload.single('capa'), (req, res) => {
   const ficha = db.prepare('SELECT * FROM fichas WHERE id = ?').get(req.params.id);
-  if (!ficha) return res.status(404).send('Ficha não encontrada.');
+  if (!ficha) {
+    removeUploadedFile(req.file);
+    return res.status(404).send('Ficha não encontrada.');
+  }
 
   const nomeFicha = sanitizeNomeFicha(req.body.nome_ficha);
   if (!nomeFicha) {
+    removeUploadedFile(req.file);
     return res.status(400).render('ficha_form', {
       ficha,
       temas: TEMAS,
@@ -156,8 +185,8 @@ router.post('/fichas/:id', upload.single('capa'), (req, res) => {
     titulo: req.body.titulo || '',
     autor: req.body.autor || '',
     editora: req.body.editora || '',
-    avaliacao: parseInt(req.body.avaliacao, 10) || 0,
-    numero_paginas: parseInt(req.body.numero_paginas, 10) || null,
+    avaliacao: parseRating(req.body.avaliacao),
+    numero_paginas: parseNumeroPaginas(req.body.numero_paginas),
     tipo: req.body.tipo || '',
     temas: parseTemas(req.body),
     inicio_leitura: req.body.inicio_leitura || '',

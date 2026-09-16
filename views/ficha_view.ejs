@@ -28,8 +28,9 @@
           <span class="tab-label" style="color:#b08d3f; text-transform:uppercase; font-size:12px; letter-spacing:1px;"><%= ficha.nome_ficha %></span>
           <h2><%= ficha.titulo || '(sem título)' %></h2>
           <div class="autor"><%= ficha.autor || '' %></div>
-          <div class="ficha-stars" style="margin-top:8px; font-size:18px;">
-            <%= '★'.repeat(ficha.avaliacao || 0) + '☆'.repeat(5 - (ficha.avaliacao || 0)) %>
+          <% const nota = Math.max(0, Math.min(5, ficha.avaliacao || 0)); %>
+          <div class="ficha-stars" style="margin-top:8px; font-size:18px;" aria-label="Avaliação: <%= nota %> de 5 estrelas">
+            <%= '★'.repeat(nota) + '☆'.repeat(5 - nota) %>
           </div>
 
           <dl>
